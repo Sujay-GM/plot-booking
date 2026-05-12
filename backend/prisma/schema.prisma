@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(BUSINESS)
+  createdAt DateTime @default(now())
+}
+
+model Plot {
+  id        String   @id @default(uuid())
+  title     String
+  city      String
+  locality  String
+  sizeSqFt  Int
+  price     Int      @default(0)
+  status    String   @default("AVAILABLE")
+  plotType  PlotType @default(RESIDENTIAL)
+  facing    String   @default("")
+  address   String   @default("")
+  amenities String[] @default([])
+  createdAt DateTime @default(now())
+}
+
+model Enquiry {
+  id        String   @id @default(uuid())
+  userId    String
+  plotId    String
+  message   String
+  status    String   @default("NEW")
+  remarks   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Shortlist {
+  id     String @id @default(uuid())
+  userId String
+  plotId String
+
+  @@unique([userId, plotId])
+}
+
+enum Role {
+  ADMIN
+  BUSINESS
+}
+
+enum PlotType {
+  RESIDENTIAL
+  COMMERCIAL
+  OFFICE
+  INDUSTRIAL
+  AGRICULTURAL
+  MIXED_USE
+}
